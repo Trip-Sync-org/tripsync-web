@@ -57,7 +57,7 @@ export default function Features() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
-              className="rounded-2xl md:rounded-none bg-[#0b0b0d]/80 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-0 p-5 md:p-0 mb-5 md:mb-10"
+              className="rounded-2xl md:rounded-none bg-[#0b0b0d]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-none border border-white/10 md:border-0 p-5 md:p-0 mb-5 md:mb-10"
             >
               <h2 className="text-3xl sm:text-4xl md:text-[3.5rem] leading-tight font-display font-bold mb-3 md:mb-4 text-white">
                 Group rides shouldn't <br />feel like herding cats.
@@ -79,8 +79,8 @@ export default function Features() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: i * 0.1 }}
                     onClick={() => setActiveCard(isActive ? null : i)}
-                    className={`relative overflow-hidden cursor-pointer p-5 md:p-6 rounded-2xl backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 group 
-                      ${isActive ? 'bg-[#171717]/95 md:bg-white/10 text-white shadow-[0_10px_30px_rgba(255,255,255,0.02)] border border-white/25' : 'bg-[#0e0e10]/90 md:bg-white/5 border border-white/10 md:border-white/5 hover:border-white/15 shadow-sm'}
+                    className={`relative overflow-hidden cursor-pointer p-5 md:p-6 rounded-2xl backdrop-blur-md md:backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 group 
+                      ${isActive ? 'bg-[#171717]/95 md:bg-white/10 text-white shadow-[0_10px_30px_rgba(255,255,255,0.02)] border border-white/25' : 'bg-[#0e0e10]/92 md:bg-white/5 border border-white/10 md:border-white/5 hover:border-white/15 shadow-sm'}
                     `}
                   >
                     <AnimatePresence mode="wait">

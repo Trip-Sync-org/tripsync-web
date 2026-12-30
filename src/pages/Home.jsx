@@ -18,16 +18,16 @@ export default function Home() {
         <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-white/[0.015] blur-[130px] rounded-full pointer-events-none" />
       </div>
       
-      {/* Hero to Features Transition Divider */}
-      <div className="w-full h-28 md:h-48 bg-transparent" />
+      {/* Hero to Features Showcase Gap */}
+      <div data-phone-gap="0" className="w-full h-[52vh] md:h-48 bg-transparent pointer-events-none" />
       
       {/* Features Section - Transparent layout wrapper */}
       <div id="features" className="relative bg-transparent py-10 md:py-28 overflow-hidden text-neutral-900">
         <Features />
       </div>
       
-      {/* Features to Offerings Transition Divider */}
-      <div className="w-full h-28 md:h-48 bg-transparent" />
+      {/* Features to Offerings Showcase Gap */}
+      <div data-phone-gap="1" className="w-full h-[52vh] md:h-48 bg-transparent pointer-events-none" />
       
       {/* Offerings Section - Transparent to see 3D Phone on the right */}
       <div id="offerings" className="relative bg-transparent py-10 md:py-28 overflow-hidden">
@@ -37,16 +37,16 @@ export default function Home() {
         <Offerings />
       </div>
       
-      {/* Offerings to Dashboard Transition Divider */}
-      <div className="w-full h-28 md:h-48 bg-transparent" />
+      {/* Offerings to Dashboard Showcase Gap */}
+      <div data-phone-gap="2" className="w-full h-[52vh] md:h-48 bg-transparent pointer-events-none" />
       
       {/* Dashboard Section - Transparent layout wrapper */}
       <div id="dashboard" className="relative py-10 md:py-28 overflow-hidden bg-transparent text-neutral-900">
         <Dashboard />
       </div>
       
-      {/* Dashboard to WhoWeAre Transition Divider */}
-      <div className="w-full h-24 md:h-48 bg-transparent" />
+      {/* Dashboard to WhoWeAre Showcase Gap */}
+      <div data-phone-gap="3" className="w-full h-[52vh] md:h-48 bg-transparent pointer-events-none" />
       
       {/* About & Footer Sections - Translucent grey-to-black transition backdrop */}
       <div id="whoweare" className="pointer-events-auto relative bg-transparent py-10 md:py-24 overflow-hidden">

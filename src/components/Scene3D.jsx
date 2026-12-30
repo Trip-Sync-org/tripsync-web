@@ -220,19 +220,25 @@ const SCREEN_IMAGES = [
 // Preload to ensure they are available immediately
 useTexture.preload(SCREEN_IMAGES);
 
-function PhoneScreenMaterial({ activeIndex }) {
+function PhoneScreenMaterial({ activeIndex, isMobile }) {
   const textures = useTexture(SCREEN_IMAGES);
-  const tex = textures[activeIndex];
   const { gl } = useThree();
-  
-  if (tex) {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = gl.capabilities.getMaxAnisotropy();
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-  }
 
-  return <meshBasicMaterial map={tex} color="#ffffff" toneMapped={false} />;
+  useEffect(() => {
+    const anisotropy = isMobile
+      ? Math.min(4, gl.capabilities.getMaxAnisotropy())
+      : gl.capabilities.getMaxAnisotropy();
+    textures.forEach((t) => {
+      if (!t) return;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = anisotropy;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.magFilter = THREE.LinearFilter;
+      t.needsUpdate = true;
+    });
+  }, [textures, gl, isMobile]);
+
+  return <meshBasicMaterial map={textures[activeIndex]} color="#ffffff" toneMapped={false} />;
 }
 
 function PhoneModel({ thresholds, scrollStateRef, showPhone }) {
@@ -273,7 +279,8 @@ function PhoneModel({ thresholds, scrollStateRef, showPhone }) {
     return geo;
   }, []);
 
-  useFrame((state, delta) => {
+  useFrame((state, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05);
     const { progress } = scrollStateRef.current;
 
     if (!group.current) return;
@@ -285,6 +292,9 @@ function PhoneModel({ thresholds, scrollStateRef, showPhone }) {
 
     group.current.visible = true;
 
+    const isMobile = size.width < 768;
+    const isCompactDesktop = !isMobile && size.width < 1100;
+
     // Calculate active screen index - 4 screens spread across 4 sections
     const newIdx = progress < thresholds.features ? 0
       : progress < thresholds.offerings ? 1
@@ -294,16 +304,57 @@ function PhoneModel({ thresholds, scrollStateRef, showPhone }) {
       setActiveIndex(newIdx);
     }
 
-    const floatY = Math.sin(state.clock.elapsedTime * 2) * 0.1;
+    const floatY = Math.sin(state.clock.elapsedTime * 2) * (isMobile ? 0.08 : 0.1);
+    const dampFactor = isMobile ? 7 : 4;
 
-    const isMobile = size.width < 768;
-    const isCompactDesktop = !isMobile && size.width < 1100;
+    if (isMobile) {
+      const sideX = viewport.width * 0.25;
+      const centerScale = size.width < 400 ? 0.65 : 0.70;
+      const sideScale = 0.50;
+      const idleSway = Math.sin(state.clock.elapsedTime * 1.1) * 0.06;
 
-    const rX = isMobile ? viewport.width * 0.24 : viewport.width * (isCompactDesktop ? 0.28 : 0.35);
-    const lX = isMobile ? -viewport.width * 0.24 : -viewport.width * (isCompactDesktop ? 0.28 : 0.35);
-    const heroX = isMobile ? viewport.width * 0.14 : rX;
-    const heroY = isMobile ? -1.75 + floatY : floatY;
-    const midY = isMobile ? floatY * 0.85 - 0.1 : floatY;
+      // Mobile waypoints alternate between tucked side flow behind sections and center-stage spotlight in gaps
+      const mobileWaypoints = [
+        { t: 0.00, pos: [sideX * 0.9, floatY - 0.15, -0.04, -0.22, 0.05, 0.54] },
+        { t: thresholds.gap0, pos: [0, floatY, 0, idleSway, 0, centerScale] },
+        { t: thresholds.featuresCenter, pos: [-sideX, floatY, 0.02, 0.24, -0.03, sideScale] },
+        { t: thresholds.gap1, pos: [0, floatY, 0, idleSway, 0, centerScale] },
+        { t: thresholds.offeringsCenter, pos: [sideX, floatY, -0.04, -0.24, 0.04, sideScale] },
+        { t: thresholds.gap2, pos: [0, floatY, 0, idleSway, 0, centerScale] },
+        { t: thresholds.dashboardCenter, pos: [-sideX, floatY, 0.02, 0.22, -0.02, sideScale] },
+        { t: thresholds.gap3, pos: [0, floatY, 0, idleSway, 0, centerScale] },
+        { t: thresholds.whoweare, pos: [-sideX, floatY - 15, 0, 0.15, -0.02, sideScale] },
+        { t: 1.00, pos: [-sideX, floatY - 15, 0, 0.15, -0.02, sideScale] },
+      ];
+
+      let wp1 = mobileWaypoints[0];
+      let wp2 = mobileWaypoints[mobileWaypoints.length - 1];
+      for (let i = 0; i < mobileWaypoints.length - 1; i++) {
+        if (progress >= mobileWaypoints[i].t && progress <= mobileWaypoints[i + 1].t) {
+          wp1 = mobileWaypoints[i];
+          wp2 = mobileWaypoints[i + 1];
+          break;
+        }
+      }
+
+      const span = wp2.t - wp1.t;
+      const localT = span <= 0 ? 0 : (progress - wp1.t) / span;
+      const easeT = localT < 0.5 ? 2 * localT * localT : 1 - Math.pow(-2 * localT + 2, 2) / 2;
+
+      group.current.position.x = THREE.MathUtils.damp(group.current.position.x, THREE.MathUtils.lerp(wp1.pos[0], wp2.pos[0], easeT), dampFactor, delta);
+      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, THREE.MathUtils.lerp(wp1.pos[1], wp2.pos[1], easeT), dampFactor, delta);
+      group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, THREE.MathUtils.lerp(wp1.pos[2], wp2.pos[2], easeT), dampFactor, delta);
+      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, THREE.MathUtils.lerp(wp1.pos[3], wp2.pos[3], easeT), dampFactor, delta);
+      group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, THREE.MathUtils.lerp(wp1.pos[4], wp2.pos[4], easeT), dampFactor, delta);
+
+      const targetMobileScale = THREE.MathUtils.lerp(wp1.pos[5], wp2.pos[5], easeT);
+      const ns = THREE.MathUtils.damp(group.current.scale.x, targetMobileScale, dampFactor, delta);
+      group.current.scale.set(ns, ns, ns);
+      return;
+    }
+
+    const rX = viewport.width * (isCompactDesktop ? 0.28 : 0.35);
+    const lX = -viewport.width * (isCompactDesktop ? 0.28 : 0.35);
 
     const tFeatures = thresholds.features;
     const tOfferings = thresholds.offerings;
@@ -322,27 +373,27 @@ function PhoneModel({ thresholds, scrollStateRef, showPhone }) {
 
     // Waypoints mapped dynamically across all sections of the landing page
     const waypoints = [
-      // Hero Section (0.00 to tHeroEnd) - right (desktop) / lower hero stage (mobile)
-      { t: 0.00, pos: [heroX, heroY, -0.05, -0.15, 0.05] },
-      { t: tHeroEnd, pos: [heroX, heroY, -0.05, -0.15, 0.05] },
+      // Hero Section (0.00 to tHeroEnd) - right
+      { t: 0.00, pos: [rX, floatY, -0.05, -0.15, 0.05] },
+      { t: tHeroEnd, pos: [rX, floatY, -0.05, -0.15, 0.05] },
 
       // Hero to Features transition - phone slides left
-      { t: tFeaturesStart, pos: [lX, midY, 0.00, 0.18, -0.03] },
+      { t: tFeaturesStart, pos: [lX, floatY, 0.00, 0.15, -0.02] },
 
       // Features Section - phone on left (opposite text)
-      { t: tFeaturesEnd, pos: [lX, midY, 0.00, 0.18, -0.03] },
+      { t: tFeaturesEnd, pos: [lX, floatY, 0.00, 0.15, -0.02] },
 
       // Features to Offerings transition - phone slides right
-      { t: tOfferingsStart, pos: [rX, midY, -0.05, -0.18, 0.04] },
+      { t: tOfferingsStart, pos: [rX, floatY, -0.05, -0.15, 0.05] },
 
       // Offerings Section - phone on right (opposite text)
-      { t: tOfferingsEnd, pos: [rX, midY, -0.05, -0.18, 0.04] },
+      { t: tOfferingsEnd, pos: [rX, floatY, -0.05, -0.15, 0.05] },
 
       // Offerings to Dashboard transition - phone slides left
-      { t: tDashboardStart, pos: [lX, midY, 0.00, 0.16, -0.02] },
+      { t: tDashboardStart, pos: [lX, floatY, 0.00, 0.15, -0.02] },
 
       // Dashboard Section - phone on left (opposite text)
-      { t: tDashboardEnd, pos: [lX, midY, 0.00, 0.16, -0.02] },
+      { t: tDashboardEnd, pos: [lX, floatY, 0.00, 0.15, -0.02] },
 
       // Dashboard to WhoWeAre transition - phone exits downwards
       { t: tWhoWeAreStart, pos: [lX, floatY - 15, 0.00, 0.15, -0.02] },
@@ -373,20 +424,16 @@ function PhoneModel({ thresholds, scrollStateRef, showPhone }) {
     let targetRotZ = THREE.MathUtils.lerp(wp1.pos[4], wp2.pos[4], easeT);
 
     // Damp position and rotation updates smoothly
-    group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetX, 4, delta);
-    group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, 4, delta);
+    group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetX, dampFactor, delta);
+    group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, dampFactor, delta);
 
-    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, targetRotX, 4, delta);
-    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, targetRotY, 4, delta);
-    group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, targetRotZ, 4, delta);
+    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, targetRotX, dampFactor, delta);
+    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, targetRotY, dampFactor, delta);
+    group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, targetRotZ, dampFactor, delta);
 
-    const targetScale = isMobile
-      ? Math.min(0.60, (viewport.width * 0.56) / 3.2)
-      : isCompactDesktop
-        ? Math.min(1.0, viewport.width / 11.5)
-        : 1.0;
+    const targetScale = isCompactDesktop ? Math.min(1.0, viewport.width / 11.5) : 1.0;
     const cs = group.current.scale.x;
-    const ns = THREE.MathUtils.damp(cs, targetScale, 4, delta);
+    const ns = THREE.MathUtils.damp(cs, targetScale, dampFactor, delta);
     group.current.scale.set(ns, ns, ns);
   });
 
@@ -403,7 +450,7 @@ function PhoneModel({ thresholds, scrollStateRef, showPhone }) {
       {/* Screen sits in front of the inner bezel (bezel front face is at z=0.205) */}
       <mesh position={[0, 0, 0.206]} geometry={screenGeo}>
         <Suspense fallback={<meshBasicMaterial color="#000000" />}>
-          <PhoneScreenMaterial activeIndex={activeIndex} />
+          <PhoneScreenMaterial activeIndex={activeIndex} isMobile={size.width < 768} />
         </Suspense>
       </mesh>
     </group>
@@ -486,8 +533,7 @@ function Aurora({ scrollStateRef }) {
   );
 }
 
-function MilkyWay({ scrollStateRef }) {
-  const count = 5000;
+function MilkyWay({ scrollStateRef, count = 5000 }) {
   const matRef = useRef();
   const [positions, colors] = useMemo(() => {
     const pos = new Float32Array(count * 3);
@@ -519,7 +565,7 @@ function MilkyWay({ scrollStateRef }) {
       col[i * 3 + 2] = color.b * intensity;
     }
     return [pos, col];
-  }, []);
+  }, [count]);
 
   useFrame(() => {
     if (matRef.current) {
@@ -530,7 +576,7 @@ function MilkyWay({ scrollStateRef }) {
 
   return (
     <points>
-      <bufferGeometry>
+      <bufferGeometry key={count}>
         <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
         <bufferAttribute attach="attributes-color" count={count} array={colors} itemSize={3} />
       </bufferGeometry>
@@ -539,30 +585,37 @@ function MilkyWay({ scrollStateRef }) {
   );
 }
 
-function ShootingStar({ scrollStateRef, resetKey }) {
+function ShootingStar({ scrollStateRef }) {
   const ref = useRef();
-  const [reset, setReset] = useState(0);
-
-  const initialState = useMemo(() => {
-    const x = (Math.random() - 0.5) * 100;
-    const y = 20 + Math.random() * 30;
-    const z = -40 - Math.random() * 60;
-    const velocity = new THREE.Vector3(
-      (Math.random() - 0.5) * 40,
-      -20 - Math.random() * 20,
-      10 + Math.random() * 10
-    );
-    return { x, y, z, velocity };
-  }, [reset, resetKey]);
+  const stateRef = useRef(null);
+  if (!stateRef.current) {
+    stateRef.current = {
+      x: (Math.random() - 0.5) * 100,
+      y: 20 + Math.random() * 30,
+      z: -40 - Math.random() * 60,
+      vx: (Math.random() - 0.5) * 40,
+      vy: -20 - Math.random() * 20,
+      vz: 10 + Math.random() * 10,
+    };
+  }
 
   const matRef = useRef();
 
-  useFrame((state, delta) => {
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05);
+    const s = stateRef.current;
     if (ref.current) {
-      ref.current.position.addScaledVector(initialState.velocity, delta);
+      ref.current.position.x += s.vx * delta;
+      ref.current.position.y += s.vy * delta;
+      ref.current.position.z += s.vz * delta;
       if (ref.current.position.y < -30 || ref.current.position.z > 20) {
-        setReset(prev => prev + 1);
-        ref.current.position.set(initialState.x, initialState.y, initialState.z);
+        s.x = (Math.random() - 0.5) * 100;
+        s.y = 20 + Math.random() * 30;
+        s.z = -40 - Math.random() * 60;
+        s.vx = (Math.random() - 0.5) * 40;
+        s.vy = -20 - Math.random() * 20;
+        s.vz = 10 + Math.random() * 10;
+        ref.current.position.set(s.x, s.y, s.z);
       }
     }
     if (matRef.current) {
@@ -572,7 +625,7 @@ function ShootingStar({ scrollStateRef, resetKey }) {
   });
 
   return (
-    <group ref={ref} position={[initialState.x, initialState.y, initialState.z]}>
+    <group ref={ref} position={[stateRef.current.x, stateRef.current.y, stateRef.current.z]}>
       <mesh rotation={[Math.PI / 4, 0, 0]}>
         <cylinderGeometry args={[0.05, 0, 8, 8]} />
         <meshBasicMaterial ref={matRef} color="#ffffff" transparent opacity={0.6} />
@@ -581,11 +634,11 @@ function ShootingStar({ scrollStateRef, resetKey }) {
   );
 }
 
-function ShootingStars({ scrollStateRef }) {
+function ShootingStars({ scrollStateRef, count = 8 }) {
   return (
     <group>
-      {Array.from({ length: 8 }).map((_, i) => (
-        <ShootingStar key={i} scrollStateRef={scrollStateRef} resetKey={i} />
+      {Array.from({ length: count }).map((_, i) => (
+        <ShootingStar key={i} scrollStateRef={scrollStateRef} />
       ))}
     </group>
   );
@@ -724,7 +777,7 @@ function Mountains({ scrollStateRef }) {
   );
 }
 
-function DynamicStars({ scrollStateRef }) {
+function DynamicStars({ scrollStateRef, count = 10000 }) {
   const ref = useRef();
 
   useFrame(() => {
@@ -734,29 +787,16 @@ function DynamicStars({ scrollStateRef }) {
     }
   });
 
-  return <Stars ref={ref} radius={150} depth={50} count={10000} factor={1.5} saturation={0} fade speed={2} />;
+  return <Stars key={count} ref={ref} radius={150} depth={50} count={count} factor={1.5} saturation={0} fade speed={2} />;
 }
 
-function ScrollHandler({ thresholds, containerRef, scrollStateRef }) {
-  const { scene } = useThree();
-
+function ScrollHandler({ scrollStateRef }) {
   useFrame(() => {
     const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
     const progress = totalScroll <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / totalScroll));
 
-    // Update shared ref
     scrollStateRef.current.progress = progress;
     scrollStateRef.current.darkness = 1.0;
-
-    // Update container background color directly (no React re-render!)
-    if (containerRef.current) {
-      containerRef.current.style.backgroundColor = 'rgb(10, 10, 10)';
-
-      // Update fog color directly
-      if (scene.fog) {
-        scene.fog.color.setRGB(10 / 255, 10 / 255, 10 / 255);
-      }
-    }
   });
 
   return null;
@@ -765,16 +805,25 @@ function ScrollHandler({ thresholds, containerRef, scrollStateRef }) {
 export default function Scene3D({ showPhone = true }) {
   const containerRef = useRef();
   const scrollStateRef = useRef({ progress: 0, darkness: 1.0 });
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
 
   const [thresholds, setThresholds] = useState({
+    gap0: 0.08,
     features: 0.14,
+    featuresCenter: 0.19,
+    gap1: 0.26,
     offerings: 0.32,
+    offeringsCenter: 0.38,
+    gap2: 0.42,
     dashboard: 0.44,
+    dashboardCenter: 0.49,
+    gap3: 0.53,
     whoweare: 0.55,
   });
 
   useEffect(() => {
     const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
       const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (totalScroll <= 0) return;
 
@@ -782,6 +831,10 @@ export default function Scene3D({ showPhone = true }) {
       const offeringsEl = document.getElementById('offerings');
       const dashboardEl = document.getElementById('dashboard');
       const whoweareEl = document.getElementById('whoweare');
+      const gap0El = document.querySelector('[data-phone-gap="0"]');
+      const gap1El = document.querySelector('[data-phone-gap="1"]');
+      const gap2El = document.querySelector('[data-phone-gap="2"]');
+      const gap3El = document.querySelector('[data-phone-gap="3"]');
 
       const getPct = (el, fallback) => {
         if (!el) return fallback;
@@ -790,11 +843,38 @@ export default function Scene3D({ showPhone = true }) {
         return Math.min(0.95, Math.max(0.01, top / totalScroll));
       };
 
+      const getCenterPct = (el, fallback) => {
+        if (!el) return fallback;
+        const rect = el.getBoundingClientRect();
+        const centerScrollY = rect.top + window.scrollY + rect.height / 2 - window.innerHeight / 2;
+        return Math.min(0.95, Math.max(0.01, centerScrollY / totalScroll));
+      };
+
+      // Keep monotonic order across waypoints even on short screens
+      const gap0 = getCenterPct(gap0El, 0.08);
+      const features = Math.max(gap0 + 0.01, getPct(featuresEl, 0.14));
+      const featuresCenter = Math.max(features + 0.01, getCenterPct(featuresEl, 0.19));
+      const gap1 = Math.max(featuresCenter + 0.01, getCenterPct(gap1El, 0.26));
+      const offerings = Math.max(gap1 + 0.01, getPct(offeringsEl, 0.32));
+      const offeringsCenter = Math.max(offerings + 0.01, getCenterPct(offeringsEl, 0.38));
+      const gap2 = Math.max(offeringsCenter + 0.01, getCenterPct(gap2El, 0.42));
+      const dashboard = Math.max(gap2 + 0.01, getPct(dashboardEl, 0.44));
+      const dashboardCenter = Math.max(dashboard + 0.01, getCenterPct(dashboardEl, 0.49));
+      const gap3 = Math.max(dashboardCenter + 0.01, getCenterPct(gap3El, 0.53));
+      const whoweare = Math.max(gap3 + 0.02, getPct(whoweareEl, 0.55));
+
       setThresholds({
-        features: getPct(featuresEl, 0.14),
-        offerings: getPct(offeringsEl, 0.32),
-        dashboard: getPct(dashboardEl, 0.44),
-        whoweare: getPct(whoweareEl, 0.55),
+        gap0,
+        features,
+        featuresCenter,
+        gap1,
+        offerings,
+        offeringsCenter,
+        gap2,
+        dashboard,
+        dashboardCenter,
+        gap3,
+        whoweare,
       });
     };
 
@@ -814,8 +894,12 @@ export default function Scene3D({ showPhone = true }) {
   }, [showPhone]);
 
   return (
-    <div ref={containerRef} className="w-full h-full bg-[#0A0A0A] transition-colors duration-200">
-      <Canvas camera={{ position: [0, 0, 10], fov: 50 }}>
+    <div ref={containerRef} className="w-full h-full bg-[#0A0A0A]">
+      <Canvas
+        dpr={isMobile ? [1, 1.5] : [1, 2]}
+        gl={{ powerPreference: 'high-performance', antialias: true }}
+        camera={{ position: [0, 0, 10], fov: 50 }}
+      >
         {/* Deep immersive fog */}
         <fog attach="fog" args={['#0A0A0A', 5, 40]} />
 
@@ -823,11 +907,11 @@ export default function Scene3D({ showPhone = true }) {
         <directionalLight position={[5, 10, 5]} intensity={1.5} color="#ffffff" />
         <Environment preset="city" />
 
-        <DynamicStars scrollStateRef={scrollStateRef} />
-        <MilkyWay scrollStateRef={scrollStateRef} />
+        <DynamicStars scrollStateRef={scrollStateRef} count={isMobile ? 1600 : 10000} />
+        <MilkyWay scrollStateRef={scrollStateRef} count={isMobile ? 1000 : 5000} />
         <Aurora scrollStateRef={scrollStateRef} />
-        <ShootingStars scrollStateRef={scrollStateRef} />
-        <VideoBackground scrollStateRef={scrollStateRef} />
+        <ShootingStars scrollStateRef={scrollStateRef} count={isMobile ? 4 : 8} />
+        {!isMobile && <VideoBackground scrollStateRef={scrollStateRef} />}
 
         <MovingRoad scrollStateRef={scrollStateRef} />
         <Mountains scrollStateRef={scrollStateRef} />
@@ -835,9 +919,11 @@ export default function Scene3D({ showPhone = true }) {
         <Suspense fallback={null}>
           <PhoneModel thresholds={thresholds} scrollStateRef={scrollStateRef} showPhone={showPhone} />
         </Suspense>
-        <ScrollHandler thresholds={thresholds} containerRef={containerRef} scrollStateRef={scrollStateRef} />
+        <ScrollHandler scrollStateRef={scrollStateRef} />
 
-        <ContactShadows position={[0, -3.4, 0]} opacity={0.8} scale={20} blur={2.5} far={10} color="#000000" />
+        {!isMobile && (
+          <ContactShadows frames={1} position={[0, -3.4, 0]} opacity={0.8} scale={20} blur={2.5} far={10} color="#000000" />
+        )}
       </Canvas>
     </div>
   );

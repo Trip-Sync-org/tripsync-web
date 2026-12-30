@@ -27,7 +27,7 @@ export default function Hero() {
   };
 
   return (
-    <section id="hero" className="relative w-full min-h-screen flex flex-col justify-start md:justify-center items-start px-4 sm:px-6 md:px-20 overflow-hidden pointer-events-none pt-24 pb-4 md:py-20">
+    <section id="hero" className="relative w-full min-h-screen flex flex-col justify-center items-start px-6 md:px-20 overflow-hidden pointer-events-none pt-20">
       
       {/* Floating App Data Cards */}
       <motion.div 
@@ -79,36 +79,36 @@ export default function Hero() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="z-10 w-full md:w-[55%] min-h-[82vh] md:min-h-0 flex flex-col justify-between md:block pointer-events-auto"
+        className="z-10 w-full md:w-[55%] pointer-events-auto"
       >
-        <div className="bg-[#0c0c0c]/85 md:bg-[#0c0c0c]/60 backdrop-blur-2xl md:backdrop-blur-3xl border border-white/10 rounded-3xl md:rounded-[3rem] p-6 sm:p-10 md:p-14 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.85),_0_0_30px_rgba(255,255,255,0.02)] text-left relative overflow-hidden group">
+        <div className="bg-[#0c0c0c]/88 md:bg-[#0c0c0c]/60 backdrop-blur-md md:backdrop-blur-3xl border border-white/10 rounded-[2.25rem] md:rounded-[3rem] p-8 sm:p-10 md:p-14 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.8),_0_0_30px_rgba(255,255,255,0.02)] text-left relative overflow-hidden group">
           <div className="absolute top-0 left-0 w-[80%] h-32 bg-white/5 blur-[80px] rounded-full group-hover:bg-white/10 transition-colors duration-700" />
           
           <motion.h1 
             variants={itemVariants}
-            className="text-4xl sm:text-5xl md:text-7xl font-display font-bold leading-[1.02] md:leading-[0.95] tracking-tight mb-4 md:mb-8 relative z-10 pb-1 md:pb-2"
+            className="text-4xl sm:text-5xl md:text-7xl font-display font-bold leading-[0.98] md:leading-[0.95] tracking-tight mb-6 md:mb-8 relative z-10 pb-2"
           >
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-100 to-neutral-300 mb-1.5 md:mb-2">Ride Together.</span>
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-100 to-neutral-300 mb-2">Ride Together.</span>
             <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-200 to-neutral-500">Arrive Together.</span>
           </motion.h1>
           
           <motion.p 
             variants={itemVariants}
-            className="text-base sm:text-lg md:text-xl text-white/75 md:text-white/60 font-ui max-w-lg mb-7 md:mb-12 relative z-10 leading-relaxed"
+            className="text-base sm:text-lg md:text-xl text-white/75 md:text-white/60 font-ui max-w-lg mb-8 md:mb-12 relative z-10 leading-relaxed"
           >
             The world's most intelligent group travel companion — built for riders who move as one across any terrain.
           </motion.p>
           
           <motion.div 
             variants={itemVariants}
-            className="grid grid-cols-2 sm:flex sm:flex-row gap-3 md:gap-4 justify-start relative z-10"
+            className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-start relative z-10"
           >
-            <button onClick={openGooglePlay} className="inline-flex items-center justify-center rounded-full text-xs sm:text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background bg-white/5 border border-white/10 text-white hover:bg-white/10 h-12 md:h-14 px-4 sm:px-8 gap-2 sm:gap-3 hover:scale-105 active:scale-95 duration-300">
-              <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0" />
+            <button onClick={openGooglePlay} className="inline-flex items-center justify-center rounded-full text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background bg-white/5 border border-white/10 text-white hover:bg-white/10 h-14 px-8 gap-3 hover:scale-105 active:scale-95 duration-300">
+              <Play className="w-5 h-5 fill-current" />
               Google Play
             </button>
-            <button onClick={() => alert("Coming Soon!")} className="inline-flex items-center justify-center rounded-full text-xs sm:text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background bg-white text-black hover:bg-neutral-200 h-12 md:h-14 px-4 sm:px-8 gap-2 sm:gap-3 shadow-[0_0_30px_rgba(255,255,255,0.15)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:scale-105 active:scale-95 duration-300">
-              <Apple className="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0" />
+            <button onClick={() => alert("Coming Soon!")} className="inline-flex items-center justify-center rounded-full text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background bg-white text-black hover:bg-neutral-200 h-14 px-8 gap-3 shadow-[0_0_30px_rgba(255,255,255,0.15)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:scale-105 active:scale-95 duration-300">
+              <Apple className="w-5 h-5 fill-current" />
               App Store
             </button>
           </motion.div>
@@ -116,9 +116,9 @@ export default function Hero() {
 
         <motion.div 
           variants={itemVariants}
-          className="mt-6 md:mt-16 flex flex-col items-start gap-3 md:gap-4 opacity-60 w-full pl-4 md:pl-10 pb-4 md:pb-0"
+          className="mt-8 md:mt-16 flex flex-col items-start gap-4 opacity-60 w-full pl-10"
         >
-          <div className="w-[1px] h-16 md:h-20 bg-white/10 relative overflow-hidden">
+          <div className="w-[1px] h-20 bg-white/10 relative overflow-hidden">
             <motion.div 
               animate={{ 
                 y: [0, 80],

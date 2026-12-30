@@ -35,7 +35,7 @@ export default function Dashboard() {
                whileInView={{ opacity: 1, x: 0 }}
                viewport={{ once: true }}
                transition={{ duration: 0.8 }}
-               className="mb-6 md:mb-8 text-left rounded-2xl md:rounded-none bg-[#0b0b0d]/80 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-0 p-5 md:p-0"
+               className="mb-6 md:mb-8 text-left rounded-2xl md:rounded-none bg-[#0b0b0d]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-none border border-white/10 md:border-0 p-5 md:p-0"
              >
                <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-3 md:mb-4 text-white leading-tight tracking-tight">
                   Everything You Need.<br/>
@@ -52,7 +52,7 @@ export default function Dashboard() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, delay: 0.2 }}
-                className="w-full max-w-md md:max-w-sm lg:max-w-md bg-[#121212]/90 md:bg-[#161616]/80 border border-white/10 rounded-3xl p-4 shadow-[0_20px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl md:backdrop-blur-md"
+                className="w-full max-w-md md:max-w-sm lg:max-w-md bg-[#121212]/92 md:bg-[#161616]/80 border border-white/10 rounded-3xl p-4 shadow-[0_20px_40px_rgba(0,0,0,0.4)] backdrop-blur-md"
              >
                <div className="flex items-center justify-between mb-4">
                  <div className="flex items-center gap-3">

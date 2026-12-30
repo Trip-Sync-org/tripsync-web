@@ -61,7 +61,7 @@ export default function Offerings() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-6 md:mb-4 w-full rounded-2xl md:rounded-none bg-[#0b0b0d]/80 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-0 py-4 px-5 md:p-0"
+            className="text-center mb-6 md:mb-4 w-full rounded-2xl md:rounded-none bg-[#0b0b0d]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-none border border-white/10 md:border-0 py-4 px-5 md:p-0"
           >
             <h2 className="text-3xl md:text-5xl font-display font-semibold md:mb-2 text-white tracking-tight">Browse Our Offerings</h2>
           </motion.div>
@@ -127,7 +127,7 @@ export default function Offerings() {
                         <div className="w-full md:hidden pl-14 py-1 flex justify-start">
                            <motion.div 
                              animate={{ opacity: isActive ? 1 : 0.85, x: isActive ? 0 : 4 }}
-                             className={`w-full p-3.5 rounded-xl border backdrop-blur-xl transition-all duration-500 ${isActive ? 'bg-[#171717]/95 border-white/25 shadow-[0_0_20px_rgba(255,255,255,0.05)]' : 'bg-[#0e0e10]/85 border-white/10'} text-left`}
+                             className={`w-full p-3.5 rounded-xl border backdrop-blur-md transition-all duration-500 ${isActive ? 'bg-[#171717]/95 border-white/25 shadow-[0_0_20px_rgba(255,255,255,0.05)]' : 'bg-[#0e0e10]/90 border-white/10'} text-left`}
                            >
                             <div className="flex items-center justify-between gap-2 mb-1">
                               <h3 className={`font-display text-base font-semibold transition-colors duration-500 ${isActive ? 'text-white' : 'text-gray-200'}`}>{step.title}</h3>
@@ -144,7 +144,7 @@ export default function Offerings() {
                         <div className="w-full md:w-1/2 pl-14 md:pl-12 py-1 md:py-0 flex justify-start">
                            <motion.div 
                              animate={{ opacity: isActive ? 1 : 0.85, x: isActive ? 0 : 4 }}
-                             className={`w-full md:max-w-[26rem] p-3.5 md:p-3 rounded-xl border backdrop-blur-xl md:backdrop-blur-none transition-all duration-500 ${isActive ? 'bg-[#171717]/95 md:bg-white/5 border-white/25 md:border-white/15 shadow-[0_0_20px_rgba(255,255,255,0.05)]' : 'bg-[#0e0e10]/85 md:bg-transparent border-white/10 md:border-transparent'} text-left`}
+                             className={`w-full md:max-w-[26rem] p-3.5 md:p-3 rounded-xl border backdrop-blur-md md:backdrop-blur-none transition-all duration-500 ${isActive ? 'bg-[#171717]/95 md:bg-white/5 border-white/25 md:border-white/15 shadow-[0_0_20px_rgba(255,255,255,0.05)]' : 'bg-[#0e0e10]/90 md:bg-transparent border-white/10 md:border-transparent'} text-left`}
                            >
                             <div className="flex items-center justify-between gap-2 mb-1">
                               <h3 className={`font-display text-base md:text-lg font-semibold transition-colors duration-500 ${isActive ? 'text-white' : 'text-gray-200'}`}>{step.title}</h3>
