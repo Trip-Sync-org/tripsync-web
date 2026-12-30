@@ -685,7 +685,7 @@ function MovingRoad({ scrollStateRef }) {
   const fogMatRef = useRef();
 
   const lightColor = useMemo(() => new THREE.Color("#8e9196"), []);
-  const darkColor = useMemo(() => new THREE.Color("#0a0a0a"), []);
+  const darkColor = useMemo(() => new THREE.Color("#14090a"), []);
 
   useFrame((state, delta) => {
     const currentScrollY = window.scrollY;
@@ -724,54 +724,12 @@ function MovingRoad({ scrollStateRef }) {
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
         <planeGeometry args={[100, 100]} />
-        <meshBasicMaterial ref={groundMatRef} color="#0A0A0A" />
+        <meshBasicMaterial ref={groundMatRef} color="#14090a" transparent opacity={0.28} depthWrite={false} />
       </mesh>
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -30]}>
         <planeGeometry args={[100, 60]} />
-        <meshBasicMaterial ref={fogMatRef} color="#0A0A0A" transparent opacity={0.8} />
-      </mesh>
-    </group>
-  );
-}
-
-function Mountains({ scrollStateRef }) {
-  const m1MatRef1 = useRef();
-  const m1MatRef2 = useRef();
-  const m1MatRef3 = useRef();
-  const m1MatRef4 = useRef();
-
-  const lightColor1 = useMemo(() => new THREE.Color("#8e9196"), []);
-  const darkColor1 = useMemo(() => new THREE.Color("#111111"), []);
-  const darkColor2 = useMemo(() => new THREE.Color("#161616"), []);
-  const darkColor3 = useMemo(() => new THREE.Color("#0c0c0c"), []);
-
-  useFrame(() => {
-    const darkness = scrollStateRef.current.darkness;
-
-    if (m1MatRef1.current) m1MatRef1.current.color.copy(lightColor1).lerp(darkColor1, darkness);
-    if (m1MatRef2.current) m1MatRef2.current.color.copy(lightColor1).lerp(darkColor2, darkness);
-    if (m1MatRef3.current) m1MatRef3.current.color.copy(lightColor1).lerp(darkColor3, darkness);
-    if (m1MatRef4.current) m1MatRef4.current.color.copy(lightColor1).lerp(darkColor1, darkness);
-  });
-
-  return (
-    <group position={[0, -3.5, -30]}>
-      <mesh position={[-15, 4, 0]}>
-        <coneGeometry args={[12, 10, 32]} />
-        <meshStandardMaterial ref={m1MatRef1} roughness={0.9} flatShading />
-      </mesh>
-      <mesh position={[18, 6, -5]}>
-        <coneGeometry args={[16, 15, 32]} />
-        <meshStandardMaterial ref={m1MatRef2} roughness={0.9} flatShading />
-      </mesh>
-      <mesh position={[-5, 8, -15]}>
-        <coneGeometry args={[15, 20, 32]} />
-        <meshStandardMaterial ref={m1MatRef3} roughness={0.9} flatShading />
-      </mesh>
-      <mesh position={[28, 5, -8]}>
-        <coneGeometry args={[10, 12, 32]} />
-        <meshStandardMaterial ref={m1MatRef4} roughness={0.9} flatShading />
+        <meshBasicMaterial ref={fogMatRef} color="#14090a" transparent opacity={0.35} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -800,6 +758,78 @@ function ScrollHandler({ scrollStateRef }) {
   });
 
   return null;
+}
+
+const GRAIN_TILE_SVG =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E\")";
+
+function CurvedRibbonBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 pointer-events-none overflow-hidden"
+      style={{
+        background:
+          "radial-gradient(125% 95% at 78% 18%, #6c140d 0%, #3a0c0a 38%, #180809 74%, #0c0708 100%)",
+      }}
+    >
+      {/* Secondary warm crimson depth wash on lower-left */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(85% 70% at 15% 82%, rgba(164, 28, 16, 0.42) 0%, rgba(120, 18, 12, 0.14) 55%, transparent 80%)",
+        }}
+      />
+
+      {/* Sweeping dual curved ribbon bands */}
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 w-full h-full"
+      >
+        <defs>
+          <linearGradient id="ribbonUpperGrad" x1="0%" y1="60%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#c84b36" stopOpacity="0.46" />
+            <stop offset="55%" stopColor="#d96752" stopOpacity="0.54" />
+            <stop offset="100%" stopColor="#b9412e" stopOpacity="0.38" />
+          </linearGradient>
+          <linearGradient id="ribbonLowerGrad" x1="0%" y1="75%" x2="100%" y2="5%">
+            <stop offset="0%" stopColor="#dfafa0" stopOpacity="0.34" />
+            <stop offset="50%" stopColor="#edd0c5" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#d9a594" stopOpacity="0.30" />
+          </linearGradient>
+        </defs>
+
+        {/* Upper wide terracotta curve */}
+        <path
+          d="M -120 140 C 170 430, 590 505, 1345 -90 L 1540 -90 C 890 610, 210 660, -120 355 Z"
+          fill="url(#ribbonUpperGrad)"
+        />
+
+        {/* Lower brighter blush-cream curve */}
+        <path
+          d="M -120 420 C 215 735, 860 665, 1540 15 L 1540 175 C 885 785, 220 925, -120 620 Z"
+          fill="url(#ribbonLowerGrad)"
+        />
+      </svg>
+
+      {/* Lightweight tiled paper grain */}
+      <div
+        className="absolute inset-0 opacity-[0.07] mix-blend-overlay"
+        style={{ backgroundImage: GRAIN_TILE_SVG }}
+      />
+
+      {/* Soft dark vignette near top & bottom edges for legible navbar/footer contrast */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(8,6,7,0.42) 0%, rgba(8,6,7,0.06) 22%, rgba(8,6,7,0.12) 78%, rgba(8,6,7,0.52) 100%)",
+        }}
+      />
+    </div>
+  );
 }
 
 export default function Scene3D({ showPhone = true }) {
@@ -894,14 +924,16 @@ export default function Scene3D({ showPhone = true }) {
   }, [showPhone]);
 
   return (
-    <div ref={containerRef} className="w-full h-full bg-[#0A0A0A]">
+    <div ref={containerRef} className="relative w-full h-full bg-[#120708]">
+      <CurvedRibbonBackdrop />
       <Canvas
         dpr={isMobile ? [1, 1.5] : [1, 2]}
-        gl={{ powerPreference: 'high-performance', antialias: true }}
+        gl={{ powerPreference: 'high-performance', antialias: true, alpha: true }}
         camera={{ position: [0, 0, 10], fov: 50 }}
+        className="relative z-10"
       >
-        {/* Deep immersive fog */}
-        <fog attach="fog" args={['#0A0A0A', 5, 40]} />
+        {/* Soft depth fog tinted to match backdrop */}
+        <fog attach="fog" args={['#1a0909', 14, 65]} />
 
         <ambientLight intensity={0.6} />
         <directionalLight position={[5, 10, 5]} intensity={1.5} color="#ffffff" />
@@ -914,7 +946,6 @@ export default function Scene3D({ showPhone = true }) {
         {!isMobile && <VideoBackground scrollStateRef={scrollStateRef} />}
 
         <MovingRoad scrollStateRef={scrollStateRef} />
-        <Mountains scrollStateRef={scrollStateRef} />
 
         <Suspense fallback={null}>
           <PhoneModel thresholds={thresholds} scrollStateRef={scrollStateRef} showPhone={showPhone} />
