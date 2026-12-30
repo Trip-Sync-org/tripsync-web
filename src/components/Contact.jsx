@@ -60,14 +60,14 @@ export default function Contact() {
         <div className="flex flex-col md:flex-row w-full bg-[#121212] rounded-[1.8rem] overflow-hidden">
           
           {/* Left Side: Terminal Form */}
-          <div className="w-full md:w-3/5 p-4 md:p-14 border-b md:border-b-0 md:border-r border-white/5">
+          <div className="w-full md:w-3/5 p-5 sm:p-6 md:p-14 border-b md:border-b-0 md:border-r border-white/5">
             <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-10">
                <Terminal className="w-4 h-4 md:w-5 md:h-5 text-white/80" />
                <span className="font-ui text-[10px] md:text-xs text-white/80 tracking-[0.2em] uppercase font-bold">Tactical Support Terminal</span>
             </div>
 
-            <h2 className="text-xl md:text-3xl font-display font-bold text-white mb-1 md:mb-2">Establish Link</h2>
-            <p className="text-gray-400 font-ui text-[10px] md:text-sm mb-4 md:mb-10 max-w-sm">
+            <h2 className="text-2xl md:text-3xl font-display font-bold text-white mb-1.5 md:mb-2">Establish Link</h2>
+            <p className="text-gray-400 font-ui text-xs md:text-sm mb-5 md:mb-10 max-w-sm">
               Our ops team is standing by to support your convoy.
             </p>
 
@@ -76,7 +76,7 @@ export default function Contact() {
                 <input 
                   type="text" 
                   required
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3 md:px-5 py-2 md:py-4 text-xs md:text-base text-white placeholder:text-gray-600 focus:outline-none focus:border-white/50 focus:bg-black/60 font-ui transition-all"
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 md:px-5 py-3 md:py-4 text-sm md:text-base text-white placeholder:text-gray-500 focus:outline-none focus:border-white/50 focus:bg-black/60 font-ui transition-all"
                   placeholder="Callsign / Name"
                 />
               </div>
@@ -84,7 +84,7 @@ export default function Contact() {
                 <input 
                   type="email" 
                   required
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3 md:px-5 py-2 md:py-4 text-xs md:text-base text-white placeholder:text-gray-600 focus:outline-none focus:border-white/50 focus:bg-black/60 font-ui transition-all"
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 md:px-5 py-3 md:py-4 text-sm md:text-base text-white placeholder:text-gray-500 focus:outline-none focus:border-white/50 focus:bg-black/60 font-ui transition-all"
                   placeholder="Comms Frequency (Email)"
                 />
               </div>
@@ -93,7 +93,7 @@ export default function Contact() {
                   required
                   placeholder="Mission Details..." 
                   rows={2}
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3 md:px-5 py-2 md:py-4 text-xs md:text-base text-white placeholder:text-gray-600 focus:outline-none focus:border-white/50 focus:bg-black/60 font-ui transition-all resize-none min-h-[50px] md:min-h-[80px]"
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 md:px-5 py-3 md:py-4 text-sm md:text-base text-white placeholder:text-gray-500 focus:outline-none focus:border-white/50 focus:bg-black/60 font-ui transition-all resize-none min-h-[64px] md:min-h-[80px]"
                 />
               </div>
               
@@ -101,7 +101,7 @@ export default function Contact() {
                 <button 
                   type="submit" 
                   disabled={formState !== "idle"}
-                  className={`relative w-full overflow-hidden px-6 py-2.5 md:px-12 md:py-4 rounded-xl font-ui text-[10px] md:text-sm font-bold tracking-[0.2em] uppercase transition-all duration-300
+                  className={`relative w-full overflow-hidden px-6 py-3 md:px-12 md:py-4 rounded-xl font-ui text-xs md:text-sm font-bold tracking-[0.2em] uppercase transition-all duration-300
                     ${formState === "idle" ? 'bg-white text-black hover:bg-neutral-200 hover:scale-[1.02] shadow-[0_0_20px_rgba(255,255,255,0.15)]' : ''}
                     ${formState === "loading" ? 'bg-gray-800 text-gray-400 cursor-not-allowed' : ''}
                     ${formState === "success" ? 'bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.4)]' : ''}
@@ -130,7 +130,7 @@ export default function Contact() {
           </div>
 
           {/* Right Side: Terminal Output / Metrics */}
-          <div className="w-full md:w-2/5 p-4 md:p-10 bg-black/20 flex flex-col font-mono text-[8px] md:text-[10px] tracking-wider text-white/60 uppercase">
+          <div className="w-full md:w-2/5 p-5 sm:p-6 md:p-10 bg-black/20 flex flex-col font-mono text-[10px] tracking-wider text-white/60 uppercase">
              <div className="flex items-center justify-between mb-4 md:mb-8 pb-2 md:pb-4 border-b border-white/10">
                 <div className="flex items-center gap-2">
                    <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-white animate-pulse shadow-[0_0_8px_#ffffff]" />

@@ -88,12 +88,12 @@ export default function Stats() {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="text-center mb-16 relative z-10"
+        className="text-center mb-10 md:mb-16 px-4 relative z-10"
       >
-        <h2 className="text-5xl md:text-7xl font-display font-black text-white tracking-tight mb-6">
+        <h2 className="text-4xl sm:text-5xl md:text-7xl font-display font-black text-white tracking-tight mb-6">
           Global <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-200 to-neutral-500">Impact</span>
         </h2>
-        <div className="flex justify-center gap-12 text-center">
+        <div className="flex justify-center gap-8 sm:gap-12 text-center">
           <div>
             <div className="text-3xl md:text-5xl font-display font-bold text-white mb-2">
                <Counter end={500} suffix="+" />
@@ -114,25 +114,25 @@ export default function Stats() {
       </motion.div>
 
       {/* 3D Interactive Video Container */}
-      <div className="relative z-10 w-full max-w-4xl px-6 perspective-[1000px]">
+      <div className="relative z-10 w-full max-w-4xl px-4 sm:px-6 perspective-[1000px]">
         <motion.div 
           style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
           onMouseMove={handleMouse}
           onMouseLeave={handleMouseLeave}
           onClick={togglePlay}
-          className="relative w-full aspect-video rounded-[2rem] md:rounded-[3rem] overflow-hidden bg-[#121212] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.5)] group cursor-pointer"
+          className="relative w-full aspect-video rounded-2xl sm:rounded-[2rem] md:rounded-[3rem] overflow-hidden bg-[#121212] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.5)] group cursor-pointer"
         >
           {/* Glassmorphic Top Bar */}
           <div 
-            className="absolute top-0 left-0 right-0 h-12 bg-black/60 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-6 z-30" 
+            className="absolute top-0 left-0 right-0 h-10 sm:h-12 bg-black/60 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-3 sm:px-6 z-30 gap-2" 
             style={{ transform: "translateZ(30px)" }}
             onClick={(e) => e.stopPropagation()}
           >
-             <div className="flex items-center gap-2">
-               <div className="w-3 h-3 rounded-full bg-red-500/70" />
-               <div className="w-3 h-3 rounded-full bg-yellow-500/70" />
-               <div className="w-3 h-3 rounded-full bg-green-500/70" />
-               <div className="ml-4 text-xs font-ui text-gray-300 tracking-wider font-semibold">
+             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+               <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-500/70 shrink-0" />
+               <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-yellow-500/70 shrink-0" />
+               <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-500/70 shrink-0" />
+               <div className="ml-2 sm:ml-4 text-[10px] sm:text-xs font-ui text-gray-300 tracking-wider font-semibold truncate">
                  TRIPSYNC_SIMULATION_V2.mp4
                </div>
              </div>

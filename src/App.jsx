@@ -43,7 +43,7 @@ function App() {
     <div className="relative w-full min-h-screen overflow-x-hidden">
       {/* 3D Background Scene */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <Scene3D />
+        <Scene3D showPhone={location.pathname === '/'} />
       </div>
 
       {/* Persistent Navbar */}

@@ -46,7 +46,7 @@ export default function Features() {
   return (
     <div className="w-full relative z-10 pointer-events-none">
       {/* Problem Section: Text on the RIGHT, Phone on the LEFT */}
-      <section className="md:min-h-screen pt-12 md:pt-24 pb-16 md:pb-12 w-full flex items-start md:items-center px-8 md:px-20 pointer-events-auto -mt-12 md:mt-0">
+      <section className="md:min-h-screen pt-4 md:pt-24 pb-8 md:pb-12 w-full flex items-start md:items-center px-4 sm:px-8 md:px-20 pointer-events-auto">
         <div className="max-w-[1400px] w-full mx-auto flex flex-col md:flex-row items-start md:items-center gap-8 md:gap-16">
           <div className="hidden md:block md:w-[40%]">
             {/* Empty space reserved for the 3D phone model on the LEFT */}
@@ -57,16 +57,17 @@ export default function Features() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
+              className="rounded-2xl md:rounded-none bg-[#0b0b0d]/80 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-0 p-5 md:p-0 mb-5 md:mb-10"
             >
-              <h2 className="text-4xl md:text-[3.5rem] leading-tight font-display font-bold mb-4 text-white">
+              <h2 className="text-3xl sm:text-4xl md:text-[3.5rem] leading-tight font-display font-bold mb-3 md:mb-4 text-white">
                 Group rides shouldn't <br />feel like herding cats.
               </h2>
-              <p className="text-lg text-white/60 font-ui mb-10 max-w-xl">
+              <p className="text-sm sm:text-base md:text-lg text-white/75 md:text-white/60 font-ui max-w-xl">
                 Click any common problem below to see how TripSync solves it.
               </p>
             </motion.div>
  
-            <div className="grid grid-cols-2 gap-2 md:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
               {problems.map((p, i) => {
                 const isActive = activeCard === i;
                 
@@ -78,8 +79,8 @@ export default function Features() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: i * 0.1 }}
                     onClick={() => setActiveCard(isActive ? null : i)}
-                    className={`relative overflow-hidden cursor-pointer p-4 md:p-6 rounded-2xl transition-all duration-500 hover:-translate-y-1 group 
-                      ${isActive ? 'bg-white/10 text-white shadow-[0_10px_30px_rgba(255,255,255,0.02)] border border-white/20' : 'bg-white/5 border border-white/5 hover:border-white/15 shadow-sm'}
+                    className={`relative overflow-hidden cursor-pointer p-5 md:p-6 rounded-2xl backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 group 
+                      ${isActive ? 'bg-[#171717]/95 md:bg-white/10 text-white shadow-[0_10px_30px_rgba(255,255,255,0.02)] border border-white/25' : 'bg-[#0e0e10]/90 md:bg-white/5 border border-white/10 md:border-white/5 hover:border-white/15 shadow-sm'}
                     `}
                   >
                     <AnimatePresence mode="wait">
@@ -91,9 +92,9 @@ export default function Features() {
                           exit={{ opacity: 0 }}
                           className="relative"
                         >
-                          <p.icon className="w-5 h-5 md:w-6 md:h-6 text-white/70 mb-2 md:mb-4 group-hover:scale-110 transition-transform" />
-                          <h3 className="font-display font-medium text-sm md:text-lg mb-1 md:mb-2 text-white leading-tight">{p.title}</h3>
-                          <p className="font-ui text-[10px] md:text-sm leading-tight md:leading-relaxed text-white/60">{p.desc}</p>
+                          <p.icon className="w-5 h-5 md:w-6 md:h-6 text-white/70 mb-2.5 md:mb-4 group-hover:scale-110 transition-transform" />
+                          <h3 className="font-display font-medium text-base md:text-lg mb-1.5 md:mb-2 text-white leading-tight">{p.title}</h3>
+                          <p className="font-ui text-xs sm:text-sm leading-relaxed text-white/70 md:text-white/60">{p.desc}</p>
                         </motion.div>
                       ) : (
                         <motion.div 
@@ -103,9 +104,9 @@ export default function Features() {
                           exit={{ opacity: 0 }}
                           className="relative"
                         >
-                          <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6 text-white mb-2 md:mb-4" />
-                          <h3 className="font-display font-semibold text-sm md:text-lg mb-1 md:mb-2 text-white leading-tight">{p.solutionTitle}</h3>
-                          <p className="text-white/90 font-ui text-[10px] md:text-sm leading-tight md:leading-relaxed">{p.solutionDesc}</p>
+                          <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6 text-white mb-2.5 md:mb-4" />
+                          <h3 className="font-display font-semibold text-base md:text-lg mb-1.5 md:mb-2 text-white leading-tight">{p.solutionTitle}</h3>
+                          <p className="text-white/90 font-ui text-xs sm:text-sm leading-relaxed">{p.solutionDesc}</p>
                         </motion.div>
                       )}
                     </AnimatePresence>

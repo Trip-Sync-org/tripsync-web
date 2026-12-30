@@ -19,7 +19,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative w-full bg-transparent border-t border-white/5 pt-16 md:pt-32 pb-6 md:pb-10 px-8 md:px-20 font-ui overflow-hidden">
+    <footer className="relative w-full bg-transparent border-t border-white/5 pt-14 md:pt-32 pb-6 md:pb-10 px-5 sm:px-8 md:px-20 font-ui overflow-hidden">
       
       {/* Decorative background gradient */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
@@ -83,7 +83,7 @@ export default function Footer() {
             <span className="md:hidden">Designed by Madlabs.</span>
           </div>
           
-          <h1 className="text-6xl md:text-[10rem] font-display font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/10 leading-none select-none order-1 md:order-2 w-full md:w-auto text-center">
+          <h1 className="text-5xl sm:text-6xl md:text-[10rem] font-display font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/10 leading-none select-none order-1 md:order-2 w-full md:w-auto text-center">
             TRIPSYNC
           </h1>
           

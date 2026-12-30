@@ -18,7 +18,7 @@ export default function Logo({ className = "", animate = false, layout = "vertic
   return (
     <div className={`flex ${isHorizontal ? 'flex-row' : 'flex-col'} items-center justify-center ${className}`}>
       {/* Icon Part */}
-      <div className={`relative ${isHorizontal ? 'w-12 h-12' : 'w-24 h-24 mb-3'}`}>
+      <div className={`relative ${isHorizontal ? 'w-9 h-9 md:w-12 md:h-12' : 'w-24 h-24 mb-3'}`}>
         <motion.svg 
           animate={suitcaseVariants}
           viewBox="0 0 100 100" 
@@ -71,7 +71,7 @@ export default function Logo({ className = "", animate = false, layout = "vertic
       </div>
 
       {/* Text Part */}
-      <h2 className={`font-display font-black tracking-[0.15em] text-white ${isHorizontal ? 'text-2xl ml-3' : 'text-3xl'}`} style={{ WebkitTextStroke: '1px rgba(255,255,255,0.1)' }}>
+      <h2 className={`font-display font-black tracking-[0.15em] text-white ${isHorizontal ? 'text-lg sm:text-xl md:text-2xl ml-2 md:ml-3' : 'text-3xl'}`} style={{ WebkitTextStroke: '1px rgba(255,255,255,0.1)' }}>
         TRIP<span className="text-white/80">SYNC</span>
       </h2>
     </div>

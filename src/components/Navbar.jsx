@@ -37,8 +37,8 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 w-full z-[100] bg-[#0A0A0A]/70 backdrop-blur-xl border-b border-white/5 transition-all duration-300 pointer-events-auto">
-      <div className="w-full px-4 md:px-12 h-20 md:h-24 flex items-center justify-between">
+    <nav className="fixed top-0 left-0 w-full z-[100] bg-[#0A0A0A]/80 backdrop-blur-xl border-b border-white/5 transition-all duration-300 pointer-events-auto">
+      <div className="w-full px-4 md:px-12 h-16 sm:h-20 md:h-24 flex items-center justify-between">
         
         {/* Logo */}
         <div className="shrink-0 cursor-pointer hover:opacity-80 transition-opacity flex items-center" onClick={() => handleNavClick('hero')}>
@@ -57,7 +57,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2 sm:gap-4">
           <button 
             onClick={openGooglePlay} 
-            className={`whitespace-nowrap border px-5 py-2.5 md:px-8 md:py-3 rounded-full text-sm md:text-base font-bold tracking-wide transition-all duration-500 ${
+            className={`whitespace-nowrap border px-4 py-2 sm:px-5 sm:py-2.5 md:px-8 md:py-3 rounded-full text-xs sm:text-sm md:text-base font-bold tracking-wide transition-all duration-500 ${
               isBtnHighlight 
                 ? 'bg-white text-black border-white scale-105 shadow-[0_0_35px_rgba(255,255,255,0.4)]' 
                 : 'bg-white/10 text-white border-white/20 hover:bg-white hover:text-black hover:scale-105 hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] shadow-[0_0_15px_rgba(255,255,255,0.05)]'
@@ -67,7 +67,8 @@ export default function Navbar() {
           </button>
           
           <button 
-            className="md:hidden text-white/70 hover:text-white p-2 mr-2"
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            className="md:hidden text-white/70 hover:text-white p-1.5"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}

@@ -235,9 +235,9 @@ function PhoneScreenMaterial({ activeIndex }) {
   return <meshBasicMaterial map={tex} color="#ffffff" toneMapped={false} />;
 }
 
-function PhoneModel({ thresholds, scrollStateRef }) {
+function PhoneModel({ thresholds, scrollStateRef, showPhone }) {
   const group = useRef();
-  const { viewport } = useThree();
+  const { viewport, size } = useThree();
   const [activeIndex, setActiveIndex] = useState(0);
 
   // Rounded screen geometry matching the image aspect ratio exactly
@@ -276,7 +276,16 @@ function PhoneModel({ thresholds, scrollStateRef }) {
   useFrame((state, delta) => {
     const { progress } = scrollStateRef.current;
 
-    // Calculate active screen index - 5 screens spread across 4 sections
+    if (!group.current) return;
+
+    if (!showPhone) {
+      group.current.visible = false;
+      return;
+    }
+
+    group.current.visible = true;
+
+    // Calculate active screen index - 4 screens spread across 4 sections
     const newIdx = progress < thresholds.features ? 0
       : progress < thresholds.offerings ? 1
         : progress < thresholds.dashboard ? 2
@@ -285,98 +294,101 @@ function PhoneModel({ thresholds, scrollStateRef }) {
       setActiveIndex(newIdx);
     }
 
-    if (group.current) {
-      const floatY = Math.sin(state.clock.elapsedTime * 2) * 0.1;
+    const floatY = Math.sin(state.clock.elapsedTime * 2) * 0.1;
 
-      const isMobile = viewport.width < 5;
-      const rX = isMobile ? 0 : viewport.width * 0.35;
-      const lX = isMobile ? 0 : -viewport.width * 0.35;
+    const isMobile = size.width < 768;
+    const isCompactDesktop = !isMobile && size.width < 1100;
 
-      const tFeatures = thresholds.features;
-      const tOfferings = thresholds.offerings;
-      const tDashboard = thresholds.dashboard;
-      const tWhoWeAre = thresholds.whoweare;
+    const rX = isMobile ? viewport.width * 0.24 : viewport.width * (isCompactDesktop ? 0.28 : 0.35);
+    const lX = isMobile ? -viewport.width * 0.24 : -viewport.width * (isCompactDesktop ? 0.28 : 0.35);
+    const heroX = isMobile ? viewport.width * 0.14 : rX;
+    const heroY = isMobile ? -1.75 + floatY : floatY;
+    const midY = isMobile ? floatY * 0.85 - 0.1 : floatY;
 
-      const transitionDuration = 0.04;
-      const tHeroEnd = Math.max(0.01, tFeatures - transitionDuration);
-      const tFeaturesStart = tFeatures;
-      const tFeaturesEnd = Math.max(tFeaturesStart + 0.02, tOfferings - transitionDuration);
-      const tOfferingsStart = tOfferings;
-      const tOfferingsEnd = Math.max(tOfferingsStart + 0.02, tDashboard - transitionDuration);
-      const tDashboardStart = tDashboard;
-      const tDashboardEnd = Math.max(tDashboardStart + 0.02, tWhoWeAre - transitionDuration);
-      const tWhoWeAreStart = tWhoWeAre;
+    const tFeatures = thresholds.features;
+    const tOfferings = thresholds.offerings;
+    const tDashboard = thresholds.dashboard;
+    const tWhoWeAre = thresholds.whoweare;
 
-      // Waypoints mapped dynamically across all sections of the landing page
-      const waypoints = [
-        // Hero Section (0.00 to tHeroEnd) - phone on right
-        { t: 0.00, pos: [rX, floatY, -0.05, -0.15, 0.05] },
-        { t: tHeroEnd, pos: [rX, floatY, -0.05, -0.15, 0.05] },
+    const transitionDuration = 0.04;
+    const tHeroEnd = Math.max(0.01, tFeatures - transitionDuration);
+    const tFeaturesStart = tFeatures;
+    const tFeaturesEnd = Math.max(tFeaturesStart + 0.02, tOfferings - transitionDuration);
+    const tOfferingsStart = tOfferings;
+    const tOfferingsEnd = Math.max(tOfferingsStart + 0.02, tDashboard - transitionDuration);
+    const tDashboardStart = tDashboard;
+    const tDashboardEnd = Math.max(tDashboardStart + 0.02, tWhoWeAre - transitionDuration);
+    const tWhoWeAreStart = tWhoWeAre;
 
-        // Hero to Features transition - phone slides left
-        { t: tFeaturesStart, pos: [lX, floatY, 0.00, 0.15, -0.02] },
+    // Waypoints mapped dynamically across all sections of the landing page
+    const waypoints = [
+      // Hero Section (0.00 to tHeroEnd) - right (desktop) / lower hero stage (mobile)
+      { t: 0.00, pos: [heroX, heroY, -0.05, -0.15, 0.05] },
+      { t: tHeroEnd, pos: [heroX, heroY, -0.05, -0.15, 0.05] },
 
-        // Features Section - phone on left (opposite text)
-        { t: tFeaturesEnd, pos: [lX, floatY, 0.00, 0.15, -0.02] },
+      // Hero to Features transition - phone slides left
+      { t: tFeaturesStart, pos: [lX, midY, 0.00, 0.18, -0.03] },
 
-        // Features to Offerings transition - phone slides right
-        { t: tOfferingsStart, pos: [rX, floatY, -0.05, -0.15, 0.05] },
+      // Features Section - phone on left (opposite text)
+      { t: tFeaturesEnd, pos: [lX, midY, 0.00, 0.18, -0.03] },
 
-        // Offerings Section - phone on right (opposite text)
-        { t: tOfferingsEnd, pos: [rX, floatY, -0.05, -0.15, 0.05] },
+      // Features to Offerings transition - phone slides right
+      { t: tOfferingsStart, pos: [rX, midY, -0.05, -0.18, 0.04] },
 
-        // Offerings to Dashboard transition - phone slides left
-        { t: tDashboardStart, pos: [lX, floatY, 0.00, 0.15, -0.02] },
+      // Offerings Section - phone on right (opposite text)
+      { t: tOfferingsEnd, pos: [rX, midY, -0.05, -0.18, 0.04] },
 
-        // Dashboard Section - phone on left (opposite text)
-        { t: tDashboardEnd, pos: [lX, floatY, 0.00, 0.15, -0.02] },
+      // Offerings to Dashboard transition - phone slides left
+      { t: tDashboardStart, pos: [lX, midY, 0.00, 0.16, -0.02] },
 
-        // Dashboard to WhoWeAre transition - phone exits downwards
-        { t: tWhoWeAreStart, pos: [lX, floatY - 15, 0.00, 0.15, -0.02] },
+      // Dashboard Section - phone on left (opposite text)
+      { t: tDashboardEnd, pos: [lX, midY, 0.00, 0.16, -0.02] },
 
-        // Rest of the page - phone remains exited
-        { t: 1.00, pos: [lX, floatY - 15, 0.00, 0.15, -0.02] },
-      ];
+      // Dashboard to WhoWeAre transition - phone exits downwards
+      { t: tWhoWeAreStart, pos: [lX, floatY - 15, 0.00, 0.15, -0.02] },
 
-      let wp1 = waypoints[0];
-      let wp2 = waypoints[waypoints.length - 1];
+      // Rest of the page - phone remains exited
+      { t: 1.00, pos: [lX, floatY - 15, 0.00, 0.15, -0.02] },
+    ];
 
-      for (let i = 0; i < waypoints.length - 1; i++) {
-        if (progress >= waypoints[i].t && progress <= waypoints[i + 1].t) {
-          wp1 = waypoints[i];
-          wp2 = waypoints[i + 1];
-          break;
-        }
+    let wp1 = waypoints[0];
+    let wp2 = waypoints[waypoints.length - 1];
+
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      if (progress >= waypoints[i].t && progress <= waypoints[i + 1].t) {
+        wp1 = waypoints[i];
+        wp2 = waypoints[i + 1];
+        break;
       }
-
-      const segmentSpan = wp2.t - wp1.t;
-      const localT = segmentSpan === 0 ? 0 : (progress - wp1.t) / segmentSpan;
-      const easeT = localT < 0.5 ? 2 * localT * localT : 1 - Math.pow(-2 * localT + 2, 2) / 2;
-
-      let targetX = THREE.MathUtils.lerp(wp1.pos[0], wp2.pos[0], easeT);
-      let targetY = THREE.MathUtils.lerp(wp1.pos[1], wp2.pos[1], easeT);
-      let targetRotX = THREE.MathUtils.lerp(wp1.pos[2], wp2.pos[2], easeT);
-      let targetRotY = THREE.MathUtils.lerp(wp1.pos[3], wp2.pos[3], easeT);
-      let targetRotZ = THREE.MathUtils.lerp(wp1.pos[4], wp2.pos[4], easeT);
-
-      // Damp position and rotation updates
-      group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetX, 4, delta);
-      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, 4, delta);
-
-      group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, targetRotX, 4, delta);
-      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, targetRotY, 4, delta);
-      group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, targetRotZ, 4, delta);
-
-      // Scale down on mobile so phone fits narrow viewports
-      const targetScale = isMobile ? 0.72 : 1.0;
-      const cs = group.current.scale.x;
-      const ns = THREE.MathUtils.damp(cs, targetScale, 4, delta);
-      group.current.scale.set(ns, ns, ns);
     }
-  });
 
-  // The 3D phone mockup will scale down on mobile screens to fit the view
-  const isMobile = viewport.width < 5;
+    const segmentSpan = wp2.t - wp1.t;
+    const localT = segmentSpan === 0 ? 0 : (progress - wp1.t) / segmentSpan;
+    const easeT = localT < 0.5 ? 2 * localT * localT : 1 - Math.pow(-2 * localT + 2, 2) / 2;
+
+    let targetX = THREE.MathUtils.lerp(wp1.pos[0], wp2.pos[0], easeT);
+    let targetY = THREE.MathUtils.lerp(wp1.pos[1], wp2.pos[1], easeT);
+    let targetRotX = THREE.MathUtils.lerp(wp1.pos[2], wp2.pos[2], easeT);
+    let targetRotY = THREE.MathUtils.lerp(wp1.pos[3], wp2.pos[3], easeT);
+    let targetRotZ = THREE.MathUtils.lerp(wp1.pos[4], wp2.pos[4], easeT);
+
+    // Damp position and rotation updates smoothly
+    group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetX, 4, delta);
+    group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, 4, delta);
+
+    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, targetRotX, 4, delta);
+    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, targetRotY, 4, delta);
+    group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, targetRotZ, 4, delta);
+
+    const targetScale = isMobile
+      ? Math.min(0.60, (viewport.width * 0.56) / 3.2)
+      : isCompactDesktop
+        ? Math.min(1.0, viewport.width / 11.5)
+        : 1.0;
+    const cs = group.current.scale.x;
+    const ns = THREE.MathUtils.damp(cs, targetScale, 4, delta);
+    group.current.scale.set(ns, ns, ns);
+  });
 
   return (
     <group ref={group}>
@@ -750,7 +762,7 @@ function ScrollHandler({ thresholds, containerRef, scrollStateRef }) {
   return null;
 }
 
-export default function Scene3D() {
+export default function Scene3D({ showPhone = true }) {
   const containerRef = useRef();
   const scrollStateRef = useRef({ progress: 0, darkness: 1.0 });
 
@@ -786,17 +798,20 @@ export default function Scene3D() {
       });
     };
 
-    const timer = setTimeout(handleResize, 500);
+    const timer = setTimeout(handleResize, 300);
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(document.documentElement);
 
     window.addEventListener('load', handleResize);
     window.addEventListener('resize', handleResize);
 
     return () => {
       clearTimeout(timer);
+      resizeObserver.disconnect();
       window.removeEventListener('load', handleResize);
       window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [showPhone]);
 
   return (
     <div ref={containerRef} className="w-full h-full bg-[#0A0A0A] transition-colors duration-200">
@@ -818,7 +833,7 @@ export default function Scene3D() {
         <Mountains scrollStateRef={scrollStateRef} />
 
         <Suspense fallback={null}>
-          <PhoneModel thresholds={thresholds} scrollStateRef={scrollStateRef} />
+          <PhoneModel thresholds={thresholds} scrollStateRef={scrollStateRef} showPhone={showPhone} />
         </Suspense>
         <ScrollHandler thresholds={thresholds} containerRef={containerRef} scrollStateRef={scrollStateRef} />
 

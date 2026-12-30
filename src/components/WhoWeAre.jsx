@@ -72,7 +72,7 @@ function PillarCard({ pillar, i, isActive, onHover }) {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      className={`relative p-4 md:p-8 rounded-2xl md:rounded-3xl bg-[#121212] transition-colors duration-500 cursor-pointer overflow-hidden ${isActive ? 'border border-white/35 shadow-[0_0_25px_rgba(255,255,255,0.06)]' : 'border border-white/5'}`}
+      className={`relative p-5 md:p-8 rounded-2xl md:rounded-3xl bg-[#121212]/90 md:bg-[#121212] transition-colors duration-500 cursor-pointer overflow-hidden ${isActive ? 'border border-white/35 shadow-[0_0_25px_rgba(255,255,255,0.06)]' : 'border border-white/10 md:border-white/5'}`}
     >
       <div className={`absolute inset-0 bg-gradient-to-br ${pillar.color} transition-opacity duration-500 ${isActive ? 'opacity-100' : 'opacity-0'}`} />
       
@@ -83,15 +83,15 @@ function PillarCard({ pillar, i, isActive, onHover }) {
         </div>
         
         <div className="flex-1 flex flex-col">
-          <h3 className="text-lg md:text-2xl font-display font-bold text-white mb-1 md:mb-3">{pillar.title}</h3>
-          <p className="text-gray-400 font-ui text-[10px] md:text-sm leading-tight md:leading-relaxed mb-3 md:mb-8 flex-1">
+          <h3 className="text-lg md:text-2xl font-display font-bold text-white mb-1.5 md:mb-3">{pillar.title}</h3>
+          <p className="text-gray-300 md:text-gray-400 font-ui text-xs sm:text-sm leading-relaxed mb-4 md:mb-8 flex-1">
             {pillar.desc}
           </p>
 
-          <div className="grid grid-cols-2 gap-2 md:gap-4 pt-3 md:pt-6 border-t border-white/5">
+          <div className="grid grid-cols-2 gap-3 md:gap-4 pt-3 md:pt-6 border-t border-white/10 md:border-white/5">
             {pillar.stats.map((stat, idx) => (
               <div key={idx}>
-                <div className="text-[8px] md:text-[10px] uppercase tracking-wider text-gray-500 font-ui mb-0.5 md:mb-1">{stat.label}</div>
+                <div className="text-[10px] uppercase tracking-wider text-gray-400 md:text-gray-500 font-ui mb-0.5 md:mb-1">{stat.label}</div>
                 <div className={`font-display font-bold text-sm md:text-lg transition-colors duration-500 ${isActive ? 'text-white' : 'text-white/60'}`}>
                   {stat.val}
                 </div>
